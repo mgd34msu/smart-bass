@@ -1,0 +1,15 @@
+.venv/
+.tools/
+.voices/
+.cache/
+.build/
+build/
+dist/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+preview/
+.bass-address
+.play.lock

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 852" width="1180" height="852" role="img" aria-labelledby="title desc">
+<title id="title">Smart Bass wiring map</title>
+<desc id="desc">D8 to BCLK, D9 to LRC, D10 to DIN on the MAX98357A. D0 to AIN1, D1 to BIN1, D2 to SLP and D3 from FLT on the DRV8833. All power grounds share a common return. Both speaker wires go only to the amplifier. Both wires of each motor go to their own output pair.</desc>
+<style>
+text{font:18px system-ui,sans-serif;fill:#133c39}
+.h{font-size:34px;font-weight:720;letter-spacing:-1px}
+.name{font-size:23px;font-weight:720}
+.pin{font:600 17px monospace}
+.note{font-size:16px;fill:#405e5a}
+.tag{font:600 15px monospace;letter-spacing:1px;fill:#39605a}
+.small{font-size:15px}
+.card{fill:#fffef9;stroke:#bdcdc3;stroke-width:1.5}
+.w{stroke-linecap:round;stroke-width:4;fill:none}
+.clk{stroke:#096c65}.mot{stroke:#b94e1c}.ret{stroke:#536487}
+</style>
+<rect width="1180" height="852" fill="#f6f4ea" rx="16"/>
+<text x="38" y="53" class="h">Smart Bass wiring map</text>
+<text x="1142" y="49" text-anchor="end" class="tag">XIAO ESP32-C6   /   LOGICAL CONNECTIONS</text>
+<path d="M38 78H1142" stroke="#bdcdc3"/>
+<rect x="38" y="103" width="263" height="541" rx="14" class="card"/>
+<text x="60" y="142" class="name">XIAO ESP32-C6</text>
+<text x="60" y="170" class="note">USB-C power and serial</text>
+<text x="60" y="213" class="pin">GPIO19</text><text x="278" y="213" class="pin" text-anchor="end">D8</text>
+<text x="60" y="255" class="pin">GPIO20</text><text x="278" y="255" class="pin" text-anchor="end">D9</text>
+<text x="60" y="297" class="pin">GPIO18</text><text x="278" y="297" class="pin" text-anchor="end">D10</text>
+<path d="M60 339H278" stroke="#bdcdc3"/>
+<text x="60" y="423" class="pin">GPIO0</text><text x="278" y="423" class="pin" text-anchor="end">D0</text>
+<text x="60" y="465" class="pin">GPIO1</text><text x="278" y="465" class="pin" text-anchor="end">D1</text>
+<text x="60" y="507" class="pin">GPIO2</text><text x="278" y="507" class="pin" text-anchor="end">D2</text>
+<text x="60" y="549" class="pin">GPIO21</text><text x="278" y="549" class="pin" text-anchor="end">D3</text>
+<text x="60" y="606" class="note">Keep D4 and D5 free.</text>
+<text x="60" y="628" class="note">Leave 5V and BAT open.</text>
+
+<rect x="458" y="103" width="364" height="224" rx="14" class="card"/>
+<text x="480" y="142" class="name">MAX98357A</text>
+<text x="480" y="170" class="note">Mono I²S amplifier · Adafruit 3006</text>
+<text x="480" y="213" class="pin">BCLK</text><text x="480" y="255" class="pin">LRC</text>
+<text x="480" y="297" class="pin">DIN</text>
+<text x="798" y="213" class="pin" text-anchor="end">SPK+</text>
+<text x="798" y="255" class="pin" text-anchor="end">SPK−</text>
+<path d="M301 207H458M301 249H458M301 291H458M822 207H926M822 249H926" class="w clk"/>
+<g text-anchor="middle">
+<text x="380" y="197" class="note">Bit clock</text><text x="380" y="239" class="note">Word clock</text>
+<text x="380" y="281" class="note">Audio data</text>
+</g>
+<rect x="926" y="164" width="216" height="130" rx="12" fill="#dcefe4"/>
+<text x="946" y="201" class="name">Bass speaker</text>
+<text x="946" y="231" class="note">Moving coil · ≥ 4 Ω</text>
+<text x="946" y="257" class="note">Both leads isolated</text>
+<text x="946" y="278" class="note">from ground</text>
+
+<rect x="458" y="348" width="364" height="296" rx="14" class="card"/>
+<text x="480" y="384" class="name">DRV8833</text><text x="798" y="384" text-anchor="end" class="note">Adafruit 3297</text>
+<text x="480" y="423" class="pin">AIN1</text><text x="480" y="465" class="pin">BIN1</text>
+<text x="480" y="507" class="pin">SLP</text><text x="480" y="549" class="pin">FLT</text>
+<text x="798" y="423" class="pin" text-anchor="end">AOUT1</text>
+<text x="798" y="465" class="pin" text-anchor="end">AOUT2</text>
+<text x="798" y="507" class="pin" text-anchor="end">BOUT1</text>
+<text x="798" y="549" class="pin" text-anchor="end">BOUT2</text>
+<path d="M301 417H458M301 459H458M301 501H458M822 417H926M822 459H926M822 501H926M822 543H926" class="w mot"/>
+<path d="M301 543H458" class="w ret"/>
+<g text-anchor="middle">
+<text x="380" y="407" class="note">Mouth PWM</text><text x="380" y="449" class="note">Body PWM</text>
+<text x="380" y="491" class="note">Enable</text><text x="380" y="533" class="note">Fault return</text>
+</g>
+<text x="480" y="582" class="note">AIN2 and BIN2 → GND</text>
+<text x="480" y="605" class="note">SLP → 10 kΩ → GND</text>
+<text x="480" y="628" class="note">FLT → 10 kΩ → XIAO 3V3</text>
+<rect x="926" y="400" width="216" height="76" rx="12" fill="#f9e3d3"/>
+<text x="946" y="435" class="name">Mouth</text><text x="946" y="459" class="note">One motor pair</text>
+<rect x="926" y="484" width="216" height="76" rx="12" fill="#f9e3d3"/>
+<text x="946" y="519" class="name">Head / body</text><text x="946" y="543" class="note">One motor pair</text>
+<text x="928" y="596" class="note">Insulate both wires</text>
+<text x="928" y="619" class="note">of any separate tail.</text>
+
+<rect x="38" y="668" width="1104" height="148" rx="14" fill="#103c39"/>
+<g style="fill:#f2f7ef">
+<text x="60" y="699" class="tag" style="fill:#a0e9bc">POWER OFF BEFORE REWIRING   /   DISCONNECT THE FACTORY BOARD</text>
+<text x="60" y="730" style="fill:inherit">Amp VIN → regulated 5 V. Connect GAIN to VIN through 100 kΩ. Leave the breakout’s SD pin open.</text>
+<text x="60" y="762" style="fill:inherit">VMotor + → current-limited supply matched to both motors. Keep the positive rails separate from USB.</text>
+<text x="60" y="794" style="fill:inherit">Join XIAO GND, amplifier GND, driver GND and both supply negatives at a common ground.</text>
+</g>
+</svg>

@@ -1,0 +1,3 @@
+# The flash helper verifies byte-for-byte hashes of the source and firmware.
+* text=auto eol=lf
+*.bin binary

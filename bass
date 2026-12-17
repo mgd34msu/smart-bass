@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+python="$root/.venv/bin/python"
+
+if [[ ${1:-} == setup ]]; then
+  cd "$root"
+  python3 -c 'import sys; sys.exit("Python 3.11 or newer is required") if sys.version_info < (3,11) else None'
+  [[ -x "$python" ]] || python3 -m venv .venv
+  "$python" -m pip install -r requirements.txt
+  "$python" -m piper_tts.download_voices --download-dir .voices en_US-joe-medium
+  exit
+fi
+
+# The global Stop hook should have negligible cost in ordinary sessions.
+if [[ ${1:-} == hook && ${2:-} == run && ${SMART_BASS:-} != 1 && ${SMART_BASS:-} != preview ]]; then
+  exit 0
+fi
+if [[ ! -x "$python" ]]; then
+  echo "Run $root/bass setup first." >&2
+  exit 1
+fi
+if [[ ${1:-} == codex ]]; then
+  shift
+  export SMART_BASS=1
+  if [[ ${1:-} == --preview ]]; then export SMART_BASS=preview; shift; fi
+  hookdir="${CODEX_HOME:-$HOME/.codex}"
+  if ! grep -Fqs "hook run" "$hookdir/hooks.json" "$hookdir/config.toml"; then
+    echo "Smart Bass hook not found. Run $root/bass hook install, then review it in /hooks." >&2
+    exit 1
+  fi
+  exec codex "$@"
+fi
+# Codex may invoke the hook from any project. Resolve imports here, never from its cwd.
+export PYTHONPATH="$root"
+exec "$python" -P -m smartbass "$@"

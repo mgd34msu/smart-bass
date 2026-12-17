@@ -1,0 +1,5 @@
+# Shared settings for speech commands and the optional Codex hook.
+volume = 10        # Speaker gain in percent of digital full scale, 1 to 35
+lead_ms = 40       # Open mouth early, 0 to 120 in 20 ms steps
+motors = true      # Set false for speech only. Explicit motor tests still work.
+# voice = ".voices/en_US-joe-medium.onnx"

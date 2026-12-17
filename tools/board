@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export ARDUINO_DIRECTORIES_DATA="$PWD/.tools/data"
+export ARDUINO_DIRECTORIES_USER="$PWD/.tools/user"
+export ARDUINO_DIRECTORIES_DOWNLOADS="$PWD/.tools/downloads"
+export ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+cli="$PWD/.tools/arduino-cli"
+if [[ ! -x "$cli" ]]; then cli=arduino-cli; fi
+board=esp32:esp32:XIAO_ESP32C6:CDCOnBoot=cdc,PartitionScheme=no_ota
+sketch=firmware/SmartBass
+python="$PWD/.venv/bin/python"
+images=firmware/bin
+
+build_firmware() {
+  if ! command -v "$cli" >/dev/null; then
+    echo "Run tools/board setup to install the compiler first." >&2
+    exit 1
+  fi
+  # Keep local checkout paths out of assert messages in distributable firmware.
+  local map="\"-ffile-prefix-map=$PWD=.\""
+  "$cli" compile --fqbn "$board" --jobs 4 --warnings all --build-path "$PWD/.build" \
+    --build-property "compiler.c.extra_flags=$map" \
+    --build-property "compiler.cpp.extra_flags=$map" "$sketch"
+  mkdir -p "$images"
+  cp .build/{SmartBass.ino.bin,SmartBass.ino.bootloader.bin,SmartBass.ino.partitions.bin,boot_app0.bin,flash_args} "$images/"
+  sha256sum "$sketch"/*.ino "$sketch"/*.h "$images"/*.bin "$images/flash_args" > "$images/SHA256SUMS"
+}
+
+verify_firmware() {
+  if ! sha256sum -c "$images/SHA256SUMS"; then
+    echo "Source or firmware changed. Review it, then run tools/board build before flashing." >&2
+    exit 1
+  fi
+}
+
+if [[ ${1:-} =~ ^(flash|monitor|ports|verify)$ && ! -x "$python" ]]; then
+  echo "Run ./bass setup first." >&2
+  exit 1
+fi
+
+case "${1:-}" in
+  setup)
+    if ! command -v "$cli" >/dev/null; then
+      if [[ "$(uname -sm)" != "Linux x86_64" ]]; then
+        echo "Install arduino-cli for this platform first." >&2
+        exit 1
+      fi
+      mkdir -p .tools
+      curl -fLsS --retry 2 https://github.com/arduino/arduino-cli/releases/download/v1.6.0/arduino-cli_1.6.0_Linux_64bit.tar.gz -o .tools/cli.tar.gz
+      echo '321ee249f44c78053234fec0f36101092bc6021bf24939e15e0cc2449c5ed250  .tools/cli.tar.gz' | sha256sum -c -
+      tar -C .tools -xf .tools/cli.tar.gz arduino-cli
+      cli="$PWD/.tools/arduino-cli"
+    fi
+    "$cli" core update-index
+    "$cli" core install esp32:esp32@3.3.13
+    "$cli" lib install NimBLE-Arduino@2.6.0
+    ;;
+  build) build_firmware ;;
+  verify)
+    verify_firmware
+    "$python" -m esptool --chip esp32c6 image-info "$images/SmartBass.ino.bin"
+    ;;
+  flash)
+    port=${2:?Supply the XIAO serial port}
+    verify_firmware
+    cd "$images"
+    "$python" -m esptool --chip esp32c6 --port "$port" --baud 460800 write-flash @flash_args
+    ;;
+  monitor)
+    "$python" -m serial.tools.miniterm "${2:?Supply the XIAO serial port}" 115200
+    ;;
+  ports) "$python" -m serial.tools.list_ports -v 'tty(ACM|USB)|303A:|2886:' ;;
+  *) echo "usage: tools/board ports | verify | flash PORT | monitor PORT | setup | build" >&2; exit 2 ;;
+esac
